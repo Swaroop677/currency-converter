@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Currency Converter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <header class="header">
+      <h1>Currency Converter</h1>
+      <p class="subtitle">Live rates &amp; 30-day history</p>
+    </header>
+
+    <form id="converter-form" novalidate>
+      <div class="field">
+        <label for="amount">Amount</label>
+        <input
+          id="amount"
+          type="number"
+          step="any"
+          min="0"
+          value="100"
+          placeholder="Enter amount"
+        />
+        <p id="amount-error" class="error-text" hidden></p>
+      </div>
+
+      <div class="pair-row">
+        <div class="field">
+          <label for="from-currency">From</label>
+          <select id="from-currency"></select>
+        </div>
+
+        <button
+          id="swap-btn"
+          type="button"
+          class="swap-btn"
+          title="Swap currencies"
+          aria-label="Swap currencies"
+        >
+          &#8646;
+        </button>
+
+        <div class="field">
+          <label for="to-currency">To</label>
+          <select id="to-currency"></select>
+        </div>
+      </div>
+
+      <p id="pair-error" class="error-text" hidden></p>
+    </form>
+
+    <section class="result-box" aria-live="polite">
+      <p id="status-message" class="status-text" hidden></p>
+      <p id="result-value" class="result-value">--</p>
+      <p id="rate-info" class="rate-info">Select currencies to convert</p>
+    </section>
+
+    <section class="chart-section">
+      <h2 id="chart-title" class="chart-title">30-Day History</h2>
+      <div class="chart-wrapper">
+        <canvas id="history-chart"></canvas>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Rates: <a href="https://frankfurter.dev" target="_blank" rel="noopener noreferrer">Frankfurter (frankfurter.dev)</a>, daily reference rates
+    </footer>
+  </main>
+
+  <script src="lib/chart.umd.js"></script>
+  <script src="api.js"></script>
+  <script src="chartView.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

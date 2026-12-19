@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Currency Converter & 30-Day History",
+  "version": "1.0.0",
+  "description": "Convert currencies with live Frankfurter rates and a 30-day history chart.",
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "Currency Converter"
+  },
+  "host_permissions": [
+    "https://api.frankfurter.dev/*"
+  ]
+}
