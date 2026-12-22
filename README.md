@@ -1,23 +1,23 @@
-# Currency Converter & 30-Day History Chart
+# 💱 Currency Converter & 30-Day History Chart
 
 A beginner-friendly **Currency Converter** with a **30-day exchange rate history chart**, built with plain HTML, CSS, and JavaScript (no frameworks, no build step, no npm).
 
-The exact same files work both as a **plain website** and as a **Chrome Extension (Manifest V3)**.
+The exact same files work both as a **plain website** 🌐 and as a **Chrome Extension (Manifest V3)** 🧩.
 
 ---
 
-## Features
+## ✨ Features
 
-- **Live Currency Conversion:** Enter an amount, choose **From** and **To** currencies, and see the converted value plus the exact unit rate used.
-- **Swap Button:** Flip the **From** and **To** currencies in one click and immediately re-convert.
-- **Inline Validation:** Checks that the amount is a number greater than `0` and that **From** and **To** are different, showing clear inline error messages without `alert()`.
-- **30-Day History Chart:** Displays a 30-day line chart of the selected currency pair using a local copy of [Chart.js](https://www.chartjs.org/).
-- **Loading & Error States:** Disables controls and shows a status message while fetching, or displays a friendly error if the network/API fails.
-- **Remembers Last Pair:** Saves your last selected currency pair in `localStorage` so it persists across page reloads and Chrome extension popup opens.
+- 💵 **Live Currency Conversion:** Enter an amount, choose **From** and **To** currencies, and see the converted value plus the exact unit rate used.
+- 🔄 **Swap Button:** Flip the **From** and **To** currencies in one click and immediately re-convert.
+- ✅ **Inline Validation:** Checks that the amount is a number greater than `0` and that **From** and **To** are different, showing clear inline error messages without `alert()`.
+- 📈 **30-Day History Chart:** Displays a 30-day line chart of the selected currency pair using a local copy of [Chart.js](https://www.chartjs.org/).
+- ⏳ **Loading & Error States:** Disables controls and shows a status message while fetching, or displays a friendly error if the network/API fails.
+- 💾 **Remembers Last Pair:** Saves your last selected currency pair in `localStorage` so it persists across page reloads and Chrome extension popup opens.
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 Currency-Converter/
@@ -34,7 +34,7 @@ Currency-Converter/
 
 ---
 
-## How Everything Works
+## 🛠️ How Everything Works
 
 ### 1. Markup & Styling (`index.html`, `style.css`)
 - `index.html` contains only semantic HTML—no inline `<script>` tags and no inline event handlers (`onclick`, `onchange`), because Chrome Extension Manifest V3 Content Security Policy (CSP) forbids them.
@@ -73,9 +73,9 @@ A Chrome extension popup is just a static website plus `manifest.json`:
 
 ---
 
-## How to Run
+## 🚀 How to Run
 
-### Option 1: Run as a Website
+### Option 1: Run as a Website 🌐
 Start a simple local static server in this folder:
 
 ```bash
@@ -84,7 +84,7 @@ python3 -m http.server 8000
 
 Then open [http://localhost:8000](http://localhost:8000) in your browser.
 
-### Option 2: Load as a Chrome Extension
+### Option 2: Load as a Chrome Extension 🧩
 1. Open Google Chrome and navigate to `chrome://extensions`.
 2. Enable **Developer mode** (toggle in the top-right corner).
 3. Click **Load unpacked**.
@@ -93,13 +93,13 @@ Then open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ---
 
-## Practice Ideas
+## 💡 Practice Ideas
 Want to keep learning? Try adding one of these next:
-1. **7 / 30 / 90-Day Toggle:** Add buttons above the chart to switch the date range.
-2. **Favorite Pairs:** Save pinned pairs in `localStorage` as quick-select chips.
-3. **Dark Mode:** Add a theme toggle button that switches CSS variables and remembers the choice.
+1. 📅 **7 / 30 / 90-Day Toggle:** Add buttons above the chart to switch the date range.
+2. ⭐ **Favorite Pairs:** Save pinned pairs in `localStorage` as quick-select chips.
+3. 🌙 **Dark Mode:** Add a theme toggle button that switches CSS variables and remembers the choice.
 
 ---
 
-## Data Attribution
+## 🔗 Data Attribution
 Rates: [Frankfurter (frankfurter.dev)](https://frankfurter.dev), daily reference rates.
