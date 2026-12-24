@@ -112,12 +112,21 @@ function validatePair() {
   return true;
 }
 
-// Formats a number with commas and two decimal places for display.
-function formatMoney(value) {
-  return value.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+// Formats a number using the user's locale and currency style, falling back safely if needed.
+function formatNumber(value, currencyCode, maxDecimals = 2) {
+  const locale = navigator.language || "en-US";
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: currencyCode,
+      maximumFractionDigits: maxDecimals,
+    }).format(value);
+  } catch (error) {
+    const plain = new Intl.NumberFormat(locale, {
+      maximumFractionDigits: maxDecimals,
+    }).format(value);
+    return `${plain} ${currencyCode}`;
+  }
 }
 
 // Updates the result text using the latest fetched exchange rate.
@@ -136,8 +145,8 @@ function renderResult() {
   const from = fromSelect.value;
   const to = toSelect.value;
 
-  resultValue.textContent = `${formatMoney(amount)} ${from} = ${formatMoney(converted)} ${to}`;
-  rateInfo.textContent = `1 ${from} = ${currentRate.toFixed(4)} ${to}`;
+  resultValue.textContent = `${formatNumber(amount, from)} = ${formatNumber(converted, to)}`;
+  rateInfo.textContent = `${formatNumber(1, from)} = ${formatNumber(currentRate, to, 4)}`;
 }
 
 // Formats a Date object as YYYY-MM-DD for the Frankfurter API query params.
