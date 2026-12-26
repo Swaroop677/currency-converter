@@ -1,9 +1,11 @@
 const STORAGE_KEY = "lastCurrencyPair";
+const THEME_KEY = "preferredTheme";
 
 const amountInput = document.getElementById("amount");
 const fromSelect = document.getElementById("from-currency");
 const toSelect = document.getElementById("to-currency");
 const swapBtn = document.getElementById("swap-btn");
+const themeToggleBtn = document.getElementById("theme-toggle");
 const amountError = document.getElementById("amount-error");
 const pairError = document.getElementById("pair-error");
 const statusMessage = document.getElementById("status-message");
@@ -13,6 +15,42 @@ const chartTitle = document.getElementById("chart-title");
 const historyCanvas = document.getElementById("history-chart");
 
 let currentRate = null;
+let lastHistoryRows = [];
+
+// Returns the saved theme or falls back to the system color scheme preference.
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") {
+      return saved;
+    }
+  } catch (error) {
+    // Ignore storage errors and fall back to system preference.
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+// Applies the chosen theme to <html>, updates the toggle button, and saves it.
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  themeToggleBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+  themeToggleBtn.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch (error) {
+    // Ignore storage errors.
+  }
+}
+
+// Toggles between light and dark mode and redraws the chart with matching colors.
+function handleThemeToggle() {
+  const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+  const nextTheme = currentTheme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme);
+  if (lastHistoryRows.length > 0) {
+    renderHistoryChart(historyCanvas, lastHistoryRows, fromSelect.value, toSelect.value);
+  }
+}
 
 // Shows or hides the loading/error status banner above the result.
 function setStatus(message, isError = false) {
@@ -189,11 +227,13 @@ async function updatePairData() {
     renderResult();
 
     const historyRows = await getHistory(from, to, range.fromDate, range.toDate);
+    lastHistoryRows = historyRows;
     chartTitle.textContent = `30-Day History (${from} → ${to})`;
     renderHistoryChart(historyCanvas, historyRows, from, to);
     setStatus("");
   } catch (error) {
     currentRate = null;
+    lastHistoryRows = [];
     clearHistoryChart();
     setStatus("Unable to load exchange rates right now. Please try again.", true);
     renderResult();
@@ -210,16 +250,18 @@ function handleSwap() {
   updatePairData();
 }
 
-// Wires up form input listeners for live conversion, swap, and validation.
+// Wires up form input listeners for live conversion, swap, theme, and validation.
 function attachEvents() {
   amountInput.addEventListener("input", renderResult);
   fromSelect.addEventListener("change", updatePairData);
   toSelect.addEventListener("change", updatePairData);
   swapBtn.addEventListener("click", handleSwap);
+  themeToggleBtn.addEventListener("click", handleThemeToggle);
 }
 
 // Loads currencies from the API, restores the last pair, and runs the first conversion.
 async function init() {
+  applyTheme(getInitialTheme());
   attachEvents();
   setLoading(true);
   setStatus("Loading currencies...");
