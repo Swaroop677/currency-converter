@@ -32,7 +32,7 @@
           type="number"
           step="any"
           min="0"
-          value="100"
+          value="1"
           placeholder="Enter amount"
         />
         <p id="amount-error" class="error-text" hidden></p>
@@ -65,8 +65,12 @@
 
     <section class="result-box" aria-live="polite">
       <p id="status-message" class="status-text" hidden></p>
-      <p id="result-value" class="result-value">--</p>
+      <div class="result-row">
+        <p id="result-value" class="result-value">--</p>
+        <button id="copy-btn" type="button" class="copy-btn" hidden>Copy</button>
+      </div>
       <p id="rate-info" class="rate-info">Select currencies to convert</p>
+      <p id="rate-date" class="rate-info" hidden></p>
     </section>
 
     <section class="chart-section">

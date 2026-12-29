@@ -10,11 +10,16 @@ const amountError = document.getElementById("amount-error");
 const pairError = document.getElementById("pair-error");
 const statusMessage = document.getElementById("status-message");
 const resultValue = document.getElementById("result-value");
+const copyBtn = document.getElementById("copy-btn");
 const rateInfo = document.getElementById("rate-info");
+const rateDate = document.getElementById("rate-date");
 const chartTitle = document.getElementById("chart-title");
 const historyCanvas = document.getElementById("history-chart");
 
 let currentRate = null;
+let currentRateDate = null;
+let lastConvertedValue = null;
+let copyResetTimer = null;
 let lastHistoryRows = [];
 
 // Returns the saved theme or falls back to the system color scheme preference.
@@ -81,10 +86,21 @@ function saveLastPair(from, to) {
   }
 }
 
-// Loads the last saved currency pair if both codes exist in the currency list.
+// Returns the default currency pair (USD -> INR if available, else first two currencies).
+function getDefaultPair(currencies, validCodes) {
+  if (validCodes.has("USD") && validCodes.has("INR")) {
+    return { from: "USD", to: "INR" };
+  }
+  return {
+    from: currencies[0].iso_code,
+    to: currencies[1].iso_code,
+  };
+}
+
+// Loads the last saved currency pair, or falls back to the default pair.
 function loadLastPair(currencies) {
   const validCodes = new Set(currencies.map((c) => c.iso_code));
-  const fallback = { from: "USD", to: "INR" };
+  const fallback = getDefaultPair(currencies, validCodes);
 
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -167,14 +183,35 @@ function formatNumber(value, currencyCode, maxDecimals = 2) {
   }
 }
 
-// Updates the result text using the latest fetched exchange rate.
+// Formats a YYYY-MM-DD rate date using the user's locale, or returns "" if missing.
+function formatRateDate(dateString) {
+  if (!dateString) {
+    return "";
+  }
+  const parsed = new Date(`${dateString}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    return "";
+  }
+  const formatted = parsed.toLocaleDateString(navigator.language || "en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return `Rate date: ${formatted}`;
+}
+
+// Updates the result text, rate date, and copy button using the latest rate.
 function renderResult() {
   const amountOk = validateAmount();
   const pairOk = validatePair();
 
   if (!amountOk || !pairOk || currentRate === null) {
+    lastConvertedValue = null;
+    copyBtn.hidden = true;
     resultValue.textContent = "--";
     rateInfo.textContent = "Enter a valid amount and currency pair";
+    rateDate.textContent = "";
+    rateDate.hidden = true;
     return;
   }
 
@@ -183,8 +220,31 @@ function renderResult() {
   const from = fromSelect.value;
   const to = toSelect.value;
 
+  lastConvertedValue = converted;
+  copyBtn.hidden = false;
   resultValue.textContent = `${formatNumber(amount, from)} = ${formatNumber(converted, to)}`;
   rateInfo.textContent = `${formatNumber(1, from)} = ${formatNumber(currentRate, to, 4)}`;
+
+  const dateText = formatRateDate(currentRateDate);
+  rateDate.textContent = dateText;
+  rateDate.hidden = dateText === "";
+}
+
+// Copies the raw converted number (e.g. "8350.20") to the clipboard.
+async function copyResult() {
+  if (lastConvertedValue === null) {
+    return;
+  }
+  clearTimeout(copyResetTimer);
+  try {
+    await navigator.clipboard.writeText(lastConvertedValue.toFixed(2));
+    copyBtn.textContent = "Copied!";
+  } catch (error) {
+    copyBtn.textContent = "Copy failed";
+  }
+  copyResetTimer = setTimeout(() => {
+    copyBtn.textContent = "Copy";
+  }, 1500);
 }
 
 // Formats a Date object as YYYY-MM-DD for the Frankfurter API query params.
@@ -207,6 +267,7 @@ function getLast30DaysRange() {
 async function updatePairData() {
   if (!validatePair()) {
     currentRate = null;
+    currentRateDate = null;
     clearHistoryChart();
     setStatus("");
     renderResult();
@@ -224,6 +285,7 @@ async function updatePairData() {
   try {
     const rateData = await getRate(from, to);
     currentRate = rateData.rate;
+    currentRateDate = rateData.date || null;
     renderResult();
 
     const historyRows = await getHistory(from, to, range.fromDate, range.toDate);
@@ -233,6 +295,7 @@ async function updatePairData() {
     setStatus("");
   } catch (error) {
     currentRate = null;
+    currentRateDate = null;
     lastHistoryRows = [];
     clearHistoryChart();
     setStatus("Unable to load exchange rates right now. Please try again.", true);
@@ -256,6 +319,7 @@ function attachEvents() {
   fromSelect.addEventListener("change", updatePairData);
   toSelect.addEventListener("change", updatePairData);
   swapBtn.addEventListener("click", handleSwap);
+  copyBtn.addEventListener("click", copyResult);
   themeToggleBtn.addEventListener("click", handleThemeToggle);
 }
 
