@@ -208,10 +208,31 @@ select.invalid {
   border-radius: 8px;
 }
 
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
 .result-value {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-strong);
+}
+
+.copy-btn {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  background-color: var(--card);
+  color: var(--text-strong);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  border-color: var(--accent);
 }
 
 .rate-info {

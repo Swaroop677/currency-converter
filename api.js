@@ -25,7 +25,8 @@ async function getRate(base, quote) {
     if (!response.ok) {
       throw new Error(`Failed to load rate (${response.status})`);
     }
-    return await response.json();
+    const data = await response.json();
+    return { rate: data.rate, date: data.date };
   } catch (error) {
     throw new Error(`Could not fetch exchange rate: ${error.message}`);
   }
